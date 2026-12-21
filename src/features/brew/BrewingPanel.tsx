@@ -215,7 +215,7 @@ function BrewingPanelComponent({ profiles, activeProfileId, settingsDisabled, de
         </button>
       })}
     </div>
-    <button className="manage-profiles" type="button" onClick={onManageProfiles}>{t('brew.panel.seeAllProfiles')}</button>
+    <button className="manage-profiles" type="button" onClick={onManageProfiles}>{t('library.aria.profilesSection')}<svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 5 7 7-7 7" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/></svg></button>
     <div className="brew-metrics" aria-live="polite">
       <Metric metric={{ label: t('brew.panel.metricTemp'), value: formatTemperatureValue(activeProfile.temperature, temperatureUnit), unit: temperatureUnitLabel(temperatureUnit) }} edit={editProfileSetting('temperature')} />
       <Metric metric={{ label: t('brew.metric.grindSize'), value: activeProfile.grindSetting }} edit={editProfileSetting('grindSetting')} />

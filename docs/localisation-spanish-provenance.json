@@ -8,6 +8,26 @@
     "insights.period.dayOnly"
   ],
   "entries": {
+    "shell.nav.home": {
+      "english": "Home",
+      "translation": "Inicio",
+      "kind": "contextual"
+    },
+    "shell.nav.insights": {
+      "english": "Insights",
+      "translation": "Estadísticas",
+      "kind": "contextual"
+    },
+    "shell.nav.lastShot": {
+      "english": "Last shot",
+      "translation": "Última extracción",
+      "kind": "contextual"
+    },
+    "shell.nav.allShots": {
+      "english": "All shots",
+      "translation": "Todas las extracciones",
+      "kind": "contextual"
+    },
     "brew.metric.yieldFlow": {
       "english": "Yield flow",
       "translation": "Flujo en taza",

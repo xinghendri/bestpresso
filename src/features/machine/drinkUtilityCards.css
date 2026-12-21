@@ -117,9 +117,9 @@
   .app-shell .ins-entry-day {gap:5px}
   .app-shell .ins-entry-summary {gap:10px}
   .app-shell .ins-entry-shot-chart {--ins-shot-chart-trim:14px;min-height:22px}
-  .app-shell .ins-entry-shot-caption {padding:6px 20px 16px;gap:3px}
+  .app-shell .ins-entry-shot-caption {padding:6px 20px 16px;gap:3px;font-size:12px;line-height:16px}
   .app-shell .ins-entry-shot-caption>strong {font-size:14px;line-height:18px}
-  .app-shell .ins-entry-shot-caption>time {font-size:12px;line-height:16px}
+  .app-shell .ins-entry-shot-link>span {max-height:16px}
   .app-shell .ins-entry-recipe {top:8px;right:8px;padding:5px 10px}
 }
 @media(min-width:761px) and (max-width:899px) {

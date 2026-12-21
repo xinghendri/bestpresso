@@ -2,6 +2,10 @@ import type { shellEn } from '../en/shell.ts'
 import type { Translation } from '../types.ts'
 
 export const shellDe = {
+  'shell.nav.home': 'Start',
+  'shell.nav.insights': 'Statistik',
+  'shell.nav.lastShot': 'Letzter Bezug',
+  'shell.nav.allShots': 'Alle Bezüge',
   // App.tsx — Visualizer import
   'shell.app.visualizerPluginDisabled': 'Aktiviere zuerst das Visualizer-Plugin in den Decaid-Einstellungen.',
   'shell.app.visualizerSignInRequired': 'Melde dich in den Decaid-Einstellungen bei Visualizer an, bevor du einen Freigabecode importierst.',

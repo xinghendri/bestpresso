@@ -44,7 +44,10 @@ Verified facts from the code:
 - True panel power-off — impossible from a skin; the wake-lock route is documented in Alternatives and deferred to a follow-up (confirmed — OQ-6).
 - Changing decaid's `keepAwake` or presence settings on the user's behalf.
 - Re-raising the saver after a failed wake (existing quirk: `wakeMachine` dismisses the saver optimistically at `useBrewingData.ts:1130-1131`; unchanged by this design).
-- Sending presence heartbeats (`POST /machine/heartbeat`) — a related gap in Bestpresso, but separate work.
+
+## Presence while awake
+
+The connected, awake app sends a heartbeat on pointer presses, key presses and wheel input at most once per 30 seconds. Decaid checks its presence setting on each request. The sleep screen and blackout gestures are excluded.
 
 ## Proposed Design
 

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
+import { allShotsRoute, clearInsightsRoute, defaultInsightsRoute, lastShotRoute, readInsightsRoute, shotParent, writeInsightsRoute } from '../src/features/insights/insightsRoute.ts'
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8')
 
@@ -43,16 +44,48 @@ test('weekday chart fills the chart row and aligns counts with the current-perio
   assert.match(css, /\.ins-week-value>span \{ grid-column:2/)
 })
 
-test('Insights and Settings share the brand/close and selected navigation components', () => {
-  const preview = read('../review/brewing-insights/preview.tsx')
-  const settings = read('../src/features/settings/SettingsScreen.tsx')
-  for (const source of [preview, settings]) {
-    assert.match(source, /<SidebarBrand /)
-    assert.match(source, /<SidebarNavItem active=/)
+test('production sections share a named back action and only Home displays machine status', () => {
+  for (const page of ['settings/SettingsScreen', 'profiles/ProfilesPanel', 'insights/InsightsScreen']) {
+    const source = read(`../src/features/${page}.tsx`)
+    assert.match(source, /<PageHeader [^>]*?title=/)
+    assert.doesNotMatch(source, /machineStatus|<StatusPill\b/)
+    assert.match(source, /<SidebarNavItem [^>]*active=/)
+    assert.doesNotMatch(source, /<SidebarBrand /)
   }
-  const nav = read('../src/components/Sidebar/SidebarNavigation.tsx')
-  assert.match(nav, /aria-current=\{active \? 'page' : undefined\}/)
-  assert.match(nav, /aria-label=\{closeLabel\}/)
+  const header = read('../src/components/Navigation/PageHeader.tsx')
+  assert.match(header, /onClick=\{onBack\}/)
+  assert.match(header, /backLabel = t\('shell.nav.home'\)/)
+  assert.match(read('../src/components/Sidebar/SidebarNavigation.tsx'), /aria-current=\{active \? 'page' : undefined\}/)
+  assert.doesNotMatch(header, /StatusPill|page-header__status/)
+  assert.doesNotMatch(read('../src/App.tsx'), /<StatusPill\b/)
+  const home = read('../src/app/AppShell.tsx')
+  assert.match(home, /<StatusPill\b/)
+  assert.doesNotMatch(home, /<PageHeader /)
+})
+
+test('Last shot returns straight Home and All shots resets only history parameters', () => {
+  const url = new URL('http://localhost/?gateway=local&insSearch=tea&insPrevious=1&profileId=old')
+  const shortcut = lastShotRoute('shot/42')
+  writeInsightsRoute(url, shortcut)
+  assert.deepEqual(readInsightsRoute(url.searchParams), shortcut)
+  assert.equal(shotParent(shortcut), null)
+  writeInsightsRoute(url, allShotsRoute)
+  assert.deepEqual(readInsightsRoute(url.searchParams), allShotsRoute)
+  assert.equal(url.searchParams.get('insDays'), '0')
+  assert.equal(url.searchParams.get('insDrink'), 'all')
+  for (const key of ['shotFrom', 'shotId', 'profileId', 'insSearch', 'insPrevious']) assert.equal(url.searchParams.has(key), false)
+  clearInsightsRoute(url)
+  assert.equal(url.search, '?gateway=local&page=insights')
+})
+
+test('opening saved shots preserves the originating section, filter and search', () => {
+  const filtered = { ...defaultInsightsRoute, section: 'history' as const, search: 'V2', previous: true, filter: { kind: 'weekday' as const, value: '4' } }
+  for (const parent of [defaultInsightsRoute, filtered, allShotsRoute]) {
+    const url = writeInsightsRoute(new URL('http://localhost/'), { ...parent, shotId: 'a' })
+    assert.deepEqual(shotParent(readInsightsRoute(url.searchParams)), parent)
+  }
+  const legacy = readInsightsRoute(new URLSearchParams('page=previous-pull&shotId=abc'))
+  assert.equal(shotParent(legacy)?.section, 'history')
 })
 
 test('standalone detail omits the history rail without changing the legacy browser default', () => {

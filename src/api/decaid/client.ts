@@ -58,6 +58,16 @@ export const getMachineSettings = () => getJson<DecaidMachineSettings>('/machine
 export const getAdvancedMachineSettings = () => getJson<DecaidAdvancedMachineSettings>('/machine/settings/advanced', 20000)
 export const getMachineCapabilities = () => getJson<MachineCapabilities>('/machine/capabilities')
 export const getPresenceSettings = () => getJson<PresenceSettings>('/presence/settings')
+// Decaid checks the current presence setting before resetting its timer.
+export async function sendUserHeartbeat() {
+  const controller = new AbortController()
+  const timer = window.setTimeout(() => controller.abort(), 4500)
+  try {
+    await fetch(`${getDecaidEndpoints().apiBase}/machine/heartbeat`, { method: 'POST', signal: controller.signal })
+  } finally {
+    window.clearTimeout(timer)
+  }
+}
 export const getWakeSchedules = () => getJson<WakeSchedule[]>('/presence/schedules')
 export const getDecaidInfo = () => getJson<DecaidInfo>('/info')
 export const getDecentAccountStatus = () => getJson<DecentAccountStatus>('/account/decent')

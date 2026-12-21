@@ -10,7 +10,7 @@ import { homeInsightSummary } from './homeInsightSummary'
 
 const emptyRecords: HistoryRecord[] = []
 
-function InsightsHomeComponent({ data, onOpen, onLatest }: { data: ShotInsights; onOpen: () => void; onLatest: (id: string) => void }) {
+function InsightsHomeComponent({ data, onOpen, onLatest }: { data: ShotInsights; onOpen: () => void; onLatest: (id?: string) => void }) {
   useLanguage()
   const cache = data.cache
   const timezone = useMemo(() => cache?.timezone ?? Intl.DateTimeFormat().resolvedOptions().timeZone, [cache?.timezone])
@@ -33,11 +33,22 @@ function InsightsHomeComponent({ data, onOpen, onLatest }: { data: ShotInsights;
       {status && <span className="ins-entry-status">{status}</span>}
       </div>
     </button>
-    <button className="ins-entry-card ins-entry-latest" onClick={() => latest ? onLatest(latest.id) : onOpen()} aria-label={latest ? t('insights.home.openLatestShotAriaLabel', { name: latestName }) : t('insights.home.openBrewHistoryAriaLabel')}>
+    <button className="ins-entry-card ins-entry-latest" onClick={() => onLatest(latest?.id)} aria-label={latest ? t('insights.home.openLatestShotAriaLabel', { name: latestName }) : t('insights.home.openBrewHistoryAriaLabel')}>
       <div className="ins-entry-latest-content">
       <div className="ins-entry-shot-chart">{detail?.points?.length ? <MiniShotChart shot={detail}/> : <span className="ins-entry-placeholder" role="status">{latest ? latestChartMessage(data.latestChartStatus) : cache ? t('insights.home.noSavedBrews') : t('insights.home.waitingForHistory')}</span>}</div>
       {latest && <span className="ins-entry-recipe">{shotRecipeLabel(latest)}</span>}
-      <div className="ins-entry-shot-caption"><strong>{latestName}</strong><time dateTime={latest?.timestamp}>{latest ? t('insights.home.dateTimeLabel', { date: dateLabel(latest.date), time: timeLabel(latest) }) : t('insights.common.savedInDecaid')}</time></div>
+      <div className="ins-entry-shot-caption">
+        <strong>{latestName}</strong>
+        {latest ? <div className="ins-entry-shot-link">
+          <span>
+            <time dateTime={latest.timestamp}>{t('insights.home.dateTimeLabel', { date: dateLabel(latest.date), time: timeLabel(latest) })}</time>
+            <span>{t('shell.nav.lastShot')}</span>
+          </span>
+          <svg width="14" height="14" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="m7 5 5 5-5 5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+          </svg>
+        </div> : <span>{t('insights.common.savedInDecaid')}</span>}
+      </div>
       </div>
     </button>
   </section>

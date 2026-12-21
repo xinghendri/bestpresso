@@ -1,5 +1,9 @@
 /** Shell wording: app frame, status pill, value adjuster, machine utility cards, sleep, updates, cleaning. */
 export const shellEn = {
+  'shell.nav.home': 'Home',
+  'shell.nav.insights': 'Insights',
+  'shell.nav.lastShot': 'Last shot',
+  'shell.nav.allShots': 'All shots',
   // App.tsx — Visualizer import
   'shell.app.visualizerPluginDisabled': 'Enable the Visualizer plugin in Decaid settings first.',
   'shell.app.visualizerSignInRequired': 'Sign in to Visualizer in Decaid settings before importing a share code.',

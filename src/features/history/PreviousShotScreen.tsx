@@ -17,7 +17,7 @@ interface PreviousShotScreenProps {
   initialShot: PreviousShot | null
   status: PreviousShotStatus
   onSelectShot: (shotId: string) => Promise<PreviousShot | null>
-  onDismiss: () => void
+  onDismiss?: () => void
   layout?: 'browser' | 'detail'
 }
 
@@ -126,9 +126,9 @@ export function PreviousShotScreen({ shots, initialShot, status, onSelectShot, o
             <div><span>{t('insights.common.duration')}</span><strong>{activeShot ? timerLabel(activeShot) : '—'}</strong></div>
             {!isCleaning && <><i aria-hidden="true" /><div><span>{t('insights.common.yield')}</span><strong>{localizeDecimalText(activeShot?.totalYield ?? '—')}{activeShot?.totalYield !== '—' && <small>g</small>}</strong></div></>}
           </div>
-          <div className="live-pull-header__actions">
+          {onDismiss && <div className="live-pull-header__actions">
             <button className="live-pull-action live-pull-action--close" type="button" onClick={onDismiss}>{t('insights.common.close')}</button>
-          </div>
+          </div>}
         </div>
       </header>
 

@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState, type ReactNode } from 'react'
-import { SidebarBrand, SidebarNavItem } from '../../components/Sidebar/SidebarNavigation'
+import { PageHeader } from '../../components/Navigation/PageHeader'
+import { SidebarNavItem } from '../../components/Sidebar/SidebarNavigation'
 import { getDecaidEndpoints } from '../../api/decaid/config'
 import { importDecaidBackup, setMachineState } from '../../api/decaid/client'
 import type { BrewingScreenModel, DataConnection, MachineUtility, ScaleConnection, UtilityMetricId } from '../../domain/brewing'
@@ -317,5 +318,19 @@ export function SettingsScreen({ model, connection, machineConnection, scale, on
   </div>
 
   const content: Record<SettingsSection, ReactNode> = { overview, prepare, clean, alerts, devices, power, experience, data, extensions, advanced }
-  return <main className="settings-screen"><aside className="settings-sidebar"><SidebarBrand onClose={onClose} closeLabel={t('settings.sidebar.closeSettings')} /><div className="settings-account"><span className="settings-account__avatar">B</span><span><strong>{t('settings.group.bestpresso')}</strong><small>{connection === 'connected' ? t('settings.sidebar.accountConnected') : t('settings.sidebar.accountLocal')}</small></span></div><nav aria-label={t('settings.sidebar.navLabel')}>{Array.from(new Set(visibleSections.map((candidate) => candidate.group))).map((group) => <div key={group}><small>{group}</small>{visibleSections.filter((candidate) => candidate.group === group).map((candidate) => <SidebarNavItem active={candidate.id === activeSection} key={candidate.id} onClick={() => setActiveSection(candidate.id)}><i aria-hidden="true" />{candidate.label}</SidebarNavItem>)}</div>)}</nav></aside><section className="settings-content"><header className="settings-content__header"><span><h1>{section.title}</h1></span><div className="settings-header-actions"><label><span aria-hidden="true">⌕</span><input type="search" value={search} placeholder={t('settings.search.placeholder')} aria-label={t('settings.search.placeholder')} onChange={(event) => setSearch(event.target.value)} /></label>{(settings.dirty || preferencesDirty) && <button type="button" className="settings-cancel" onClick={() => { settings.reset(); setPreferencePatch({}) }}>{t('settings.action.cancel')}</button>}<button type="button" className="settings-save" disabled={(!settings.dirty && !preferencesDirty) || settings.saving || settings.loading} onClick={() => { if (preferencesDirty) { persistPreferences(preferences); setPreferencePatch({}) } if (settings.dirty) void settings.save() }}>{settings.saving ? t('settings.action.saving') : t('settings.action.save')}</button></div></header>{(settings.message || settings.loading || settings.unavailable.length > 0) && <div className={`settings-status${settings.messageError ? ' is-error' : ''}`} role="status">{settings.loading ? t('settings.status.loading') : settings.message || t('settings.status.unavailable', { list: settings.unavailable.map(unavailableLabel).join(', ') })}</div>}<div className="settings-content__body">{content[activeSection]}</div></section></main>
+  return <main className="settings-screen">
+    <PageHeader title={section.title} onBack={onClose}>
+      <div className="settings-content__header">
+        <div className="settings-header-actions"><label><span aria-hidden="true">⌕</span><input type="search" value={search} placeholder={t('settings.search.placeholder')} aria-label={t('settings.search.placeholder')} onChange={(event) => setSearch(event.target.value)} /></label>{(settings.dirty || preferencesDirty) && <button type="button" className="settings-cancel" onClick={() => { settings.reset(); setPreferencePatch({}) }}>{t('settings.action.cancel')}</button>}<button type="button" className="settings-save" disabled={(!settings.dirty && !preferencesDirty) || settings.saving || settings.loading} onClick={() => { if (preferencesDirty) { persistPreferences(preferences); setPreferencePatch({}) } if (settings.dirty) void settings.save() }}>{settings.saving ? t('settings.action.saving') : t('settings.action.save')}</button></div>
+      </div>
+    </PageHeader>
+    <aside className="settings-sidebar">
+      <div className="settings-account"><span className="settings-account__avatar">B</span><span><strong>{t('settings.group.bestpresso')}</strong><small>{connection === 'connected' ? t('settings.sidebar.accountConnected') : t('settings.sidebar.accountLocal')}</small></span></div>
+      <nav aria-label={t('settings.sidebar.navLabel')}>{Array.from(new Set(visibleSections.map((candidate) => candidate.group))).map((group) => <div key={group}><small>{group}</small>{visibleSections.filter((candidate) => candidate.group === group).map((candidate) => <SidebarNavItem active={candidate.id === activeSection} key={candidate.id} onClick={() => setActiveSection(candidate.id)}><i aria-hidden="true" />{candidate.label}</SidebarNavItem>)}</div>)}</nav>
+    </aside>
+    <section className="settings-content" data-page-body>
+      {(settings.message || settings.loading || settings.unavailable.length > 0) && <div className={`settings-status${settings.messageError ? ' is-error' : ''}`} role="status">{settings.loading ? t('settings.status.loading') : settings.message || t('settings.status.unavailable', { list: settings.unavailable.map(unavailableLabel).join(', ') })}</div>}
+      <div className="settings-content__body section-content" key={activeSection}>{content[activeSection]}</div>
+    </section>
+  </main>
 }

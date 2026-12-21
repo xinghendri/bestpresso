@@ -3,6 +3,10 @@ import type { Translation } from '../types.ts'
 
 // Streamline seed plus contextual drafts; see docs/localisation-streamline.md.
 export const shell = {
+  "shell.nav.home": "Home",
+  "shell.nav.insights": "Statistiche",
+  "shell.nav.lastShot": "Ultima estrazione",
+  "shell.nav.allShots": "Tutte le estrazioni",
   "shell.status.thirsty": "Assetata",
   "shell.app.visualizerPluginDisabled": "Attiva prima il plugin Visualizer nelle impostazioni di Decaid.",
   "shell.app.visualizerSignInRequired": "Accedi a Visualizer nelle impostazioni di Decaid prima di importare un codice di condivisione.",
