@@ -48,7 +48,7 @@ export const getProfile = (profileId: string) => getJson<DecaidProfileRecord>(`/
 export const getFavoriteAssignments = () => getJson<FavoriteAssignments>('/store/streamline-app/favorite-profiles')
 export const getSharedSetting = <T>(key: string) => getJson<T>(`/store/streamline-app/${encodeURIComponent(key)}`)
 export const getDevices = () => getJson<DecaidDevice[]>('/devices')
-export const scanForDevices = () => getJson<unknown[]>('/devices/scan', 30000)
+export const scanForDevices = () => getJson<DecaidDevice[]>('/devices/scan', 30000)
 export const getDisplayState = () => getJson<DisplayState>('/display')
 export const getSettings = () => getJson<DecaidSettings>('/settings')
 // This endpoint performs several serialized MMR reads over BLE. Streamline

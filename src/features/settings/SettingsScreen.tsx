@@ -2,6 +2,7 @@ import { useMemo, useRef, useState, type ReactNode } from 'react'
 import { PageHeader } from '../../components/Navigation/PageHeader'
 import { SidebarNavItem } from '../../components/Sidebar/SidebarNavigation'
 import { getDecaidEndpoints } from '../../api/decaid/config'
+import type { DecaidDevice } from '../../api/decaid/types'
 import { importDecaidBackup, setMachineState } from '../../api/decaid/client'
 import type { BrewingScreenModel, DataConnection, MachineUtility, ScaleConnection, UtilityMetricId } from '../../domain/brewing'
 import { formatTemperatureValue, temperatureBoundToDisplay, temperatureFromDisplay, temperatureStepToDisplay, temperatureUnitLabel, type TemperatureUnit } from '../../domain/temperature'
@@ -100,7 +101,7 @@ const UNAVAILABLE_KEYS: Record<string, MessageKey> = {
 }
 const unavailableLabel = (id: string): string => UNAVAILABLE_KEYS[id] ? translateKey(UNAVAILABLE_KEYS[id]) : id
 const deviceTypeWord = (type: 'machine' | 'scale') => type === 'machine' ? t('settings.devices.typeMachine') : t('settings.devices.typeScale')
-const deviceStateLabel = (state: 'connected' | 'disconnected' | undefined) => state === 'connected' ? t('settings.devices.stateConnected') : t('settings.devices.stateDisconnected')
+const deviceStateLabel = (state: DecaidDevice['state']) => state === 'connected' ? t('settings.devices.stateConnected') : t('settings.devices.stateDisconnected')
 const chartLineWeightLabel = (weight: ChartLineWeight) => ({ fine: t('settings.chartLineWeight.thin'), standard: t('settings.chartLineWeight.medium'), bold: t('settings.chartLineWeight.thick') }[weight])
 // `connection` (Decaid bridge status) falls back to its raw English value when gatewayMode is unset;
 // keep the raw value as the EN catalog text (byte-identical to today) and translate only for display.

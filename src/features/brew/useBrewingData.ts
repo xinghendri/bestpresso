@@ -37,6 +37,7 @@ import { DEMO_BREW_TICK_MS, demoBrewForProfile, demoBrewPointsAtElapsed, demoPul
 import { advanceShotTimeline, appendLiveShotSample, beginSkipTransition, isEspressoMonitoringSnapshot, observeSkipTransition, shouldAutoTareAtShotStart, type SkipTransition } from './liveShotState'
 import { createStopObservation, requestMachineStop } from './stopRequest'
 import { createBackgroundScaleSearch } from './backgroundScaleSearch'
+import { remainingScaleChoices, scalePickerChoices, type ScaleScan } from './scaleDiscovery'
 import { observeTareShotState, requestGuardedScaleTare, scaleTareBlocked, type ScaleTareState } from './scaleTareSafety'
 import { sleepMachineWithConfiguredScalePolicy } from './sleepControl'
 import { createUtilityDismissal, utilityElapsedMs, utilityTimerStartedAt } from './utilityOperationTiming'
@@ -141,15 +142,6 @@ const localFavoriteStorageKey = 'bestpresso.favorite-profile-ids.v1'
 
 const favoriteAssignmentsForSlots = (slots: Array<string | null>): FavoriteAssignments => Object.fromEntries(Array.from({ length: 5 }, (_, slot) => [String(slot), slots[slot] ?? null]))
 
-const availableScaleCandidates = (devices: Awaited<ReturnType<typeof getDevices>>): AvailableScale[] => {
-  const candidates = new Map<string, AvailableScale>()
-  devices.forEach((device) => {
-    if (device.type !== 'scale' || device.state === 'connected' || device.available === false || !device.id) return
-    candidates.set(device.id, { id: device.id, name: device.name?.trim() || t('brew.data.scale.unknownName') })
-  })
-  return [...candidates.values()]
-}
-
 const storedFixtureFavoriteAssignments = () => {
   try {
     const raw = window.localStorage.getItem(localFavoriteStorageKey)
@@ -230,7 +222,8 @@ export function useBrewingData() {
   const feedbackTimeout = useRef<number | null>(null)
   const actionErrorTimeout = useRef<number | null>(null)
   const manualScaleSearchInFlight = useRef(false)
-  const activeScaleScan = useRef<Promise<Awaited<ReturnType<typeof getDevices>>> | null>(null)
+  const activeScaleScan = useRef<Promise<ScaleScan> | null>(null)
+  const preferredScaleId = useRef<string | null>(null)
   const connectedScale = useRef(Boolean(localScaleFixture))
   const scaleStreamConnected = useRef(Boolean(localScaleFixture))
   const scaleTareInFlight = useRef(false)
@@ -322,7 +315,8 @@ export function useBrewingData() {
   const runScaleScan = () => {
     if (activeScaleScan.current) return activeScaleScan.current
     const minimumDuration = new Promise<void>((resolve) => window.setTimeout(resolve, MINIMUM_SCALE_SCAN_MS))
-    const request = Promise.all([scanForDevices(), minimumDuration]).then(() => getDevices())
+    const request = Promise.all([scanForDevices(), minimumDuration])
+      .then(async ([scanned]) => ({ scanned, devices: await getDevices() }))
     activeScaleScan.current = request
     const clearRequest = () => {
       if (activeScaleScan.current === request) activeScaleScan.current = null
@@ -442,15 +436,14 @@ export function useBrewingData() {
     }
     let timeToReadyEstimate: { deadline: number; receivedAt: number } | null = null
     let latestShotRefreshTimeout: number | null = null
-    let preferredScaleId: string | null = null
     let snapshotConnected = false
     const backgroundScaleSearch = createBackgroundScaleSearch({
-      state: () => ({ preferredScaleId, scaleConnected: connectedScale.current,
+      state: () => ({ preferredScaleId: preferredScaleId.current, scaleConnected: connectedScale.current,
         machineConnected: machineConnectionRef.current === 'connected' && snapshotConnected, readiness: previousReadiness.current,
         machineBusy: Boolean(liveShotSession.current || utilityOperationSession.current || pendingCleaningSequence.current),
       }),
       scan: async () => {
-        const devices = await runScaleScan()
+        const { devices } = await runScaleScan()
         if (!disposed && devices.some(device => device.type === 'scale' && device.state === 'connected')) connectedScale.current = true
       },
       schedule: (callback, delay) => window.setTimeout(callback, delay),
@@ -523,7 +516,8 @@ export function useBrewingData() {
       const activeScale = localScaleFixture ?? devices.find((device) => device.type === 'scale' && device.state === 'connected')
       const scaleConnected = scaleConnectionIsActive(Boolean(activeScale), scaleStreamConnected.current)
       connectedScale.current = scaleConnected
-      if (scaleConnected) setAvailableScales(current => current.length ? [] : current)
+      const preferred = preferredScaleId.current
+      setAvailableScales(current => scaleConnected && current.length ? [] : remainingScaleChoices(current, devices, preferred))
       setMockDe1Connected(isConnectedMockDe1(connectedMachine))
       updateMachineConnection(connectedMachine ? 'connected' : 'disconnected')
       backgroundScaleSearch.refresh()
@@ -691,7 +685,7 @@ export function useBrewingData() {
     const refreshPreferredScale = () => getSettings().then((settings) => {
       if (!disposed) {
         rememberTarePolicy(settings.blockTareDuringShot)
-        preferredScaleId = settings.preferredScaleId?.trim() || null
+        preferredScaleId.current = settings.preferredScaleId?.trim() || null
         backgroundScaleSearch.refresh()
       }
     }).catch(() => undefined)
@@ -975,6 +969,9 @@ export function useBrewingData() {
           weightFlow: snapshot.weightFlow ?? latestScaleSnapshot.current.weightFlow,
         }
       }
+      if (!scaleStreamConnected.current && (snapshot.status === 'connected' || (displayWeight !== undefined && liveWeight !== undefined))) {
+        setAvailableScales(current => current.length ? [] : current)
+      }
       if (displayWeight !== undefined && liveWeight !== undefined) {
         scaleStreamConnected.current = true
         connectedScale.current = true
@@ -1165,16 +1162,26 @@ export function useBrewingData() {
   const searchForScale = async () => {
     if (manualScaleSearchInFlight.current) return
     manualScaleSearchInFlight.current = true
+    setAvailableScales([])
     showMachineActionError(null)
     setScale((current) => ({ ...current, status: 'searching' }))
     try {
-      const devices = await runScaleScan()
+      const { scanned, devices } = await runScaleScan()
       const activeScale = devices.find((device) => device.type === 'scale' && device.state === 'connected')
-      const candidates = activeScale ? [] : availableScaleCandidates(devices)
-      connectedScale.current = Boolean(activeScale)
-      setAvailableScales(candidates.length > 1 ? candidates : [])
-      setScale(activeScale ? { status: 'connected', id: activeScale.id, name: activeScale.name || t('brew.data.scale.fallbackName') } : { status: 'disconnected' })
+      const connected = scaleConnectionIsActive(Boolean(activeScale), scaleStreamConnected.current)
+      connectedScale.current = connected
+      if (!connected) {
+        const choices = scalePickerChoices(scanned, devices, preferredScaleId.current)
+        setAvailableScales(choices.map(d => ({ ...d, name: d.name || t('brew.data.scale.unknownName') })))
+      }
+      setScale(current => connected
+        ? { status: 'connected', id: activeScale?.id ?? current.id, name: activeScale?.name || current.name || t('brew.data.scale.fallbackName') }
+        : { status: 'disconnected' })
     } catch {
+      if (scaleStreamConnected.current) {
+        setScale(current => ({ ...current, status: 'connected' }))
+        return
+      }
       setScale({ status: 'disconnected' })
       showMachineActionError(t('brew.data.error.scaleSearchFailed'))
     } finally {

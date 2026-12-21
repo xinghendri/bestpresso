@@ -67,3 +67,10 @@ Install `bestpresso-v0.1.32-patch006.zip` in Decaid.
 - With presence tracking enabled in Decaid, using Bestpresso while the machine is awake resets the sleep timer. Sleep and blackout gestures keep their existing behavior.
 
 Install `bestpresso-v0.1.32-patch007.zip` in Decaid.
+
+## Patch 008 — Scale search
+
+- If a search finds no available scales, you stay on Home and can tap Search again. The scale picker also closes if fewer than two choices remain.
+- Fixed a case where two generic BlackCoffee entries could appear even with no scale nearby. If you use multiple BlackCoffee scales and have no preferred scale, you can still connect through Settings → Devices.
+
+Install `bestpresso-v0.1.32-patch008.zip` in Decaid.
