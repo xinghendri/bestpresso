@@ -53,6 +53,6 @@ The header Sleep control sends `sleeping` and shows the clock at the configured 
 
 ## License
 
-Bestpresso is licensed under the [GNU General Public License v3.0](https://www.gnu.org/licenses/gpl-3.0.html) (GPLv3).
+Bestpresso is licensed under the [GNU General Public License v3.0](LICENSE) (GPLv3).
 
 Third-party dependencies and assets remain subject to their respective licenses.
