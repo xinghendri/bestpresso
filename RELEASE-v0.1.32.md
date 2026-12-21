@@ -49,3 +49,10 @@ Install `bestpresso-v0.1.32-patch004.zip` in Decaid.
 Thanks to the PR93 contributor for the initial implementation.
 
 Install `bestpresso-v0.1.32-patch005.zip` in Decaid.
+
+## Patch 006 — GPLv3 license file
+
+- Added the complete GPLv3 license to the repository and the skin ZIP. The README now links to the license file.
+- The app works the same as in Patch 005.
+
+Install `bestpresso-v0.1.32-patch006.zip` in Decaid.
