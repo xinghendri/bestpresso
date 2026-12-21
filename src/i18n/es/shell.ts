@@ -3,6 +3,10 @@ import type { Translation } from '../types.ts'
 
 // Context-matched Streamline terms and contextual translations; see docs/localisation-spanish.md.
 export const shell = {
+  "shell.nav.home": "Inicio",
+  "shell.nav.insights": "Estadísticas",
+  "shell.nav.lastShot": "Última extracción",
+  "shell.nav.allShots": "Todas las extracciones",
   "shell.app.visualizerPluginDisabled": "Activa primero el complemento Visualizer en los ajustes de Decaid.",
   "shell.app.visualizerSignInRequired": "Inicia sesión en Visualizer desde los ajustes de Decaid antes de importar un código compartido.",
   "shell.app.visualizerUnavailable": "La importación de Visualizer no está disponible en esta configuración de Decaid.",

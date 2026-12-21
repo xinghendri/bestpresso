@@ -4062,5 +4062,21 @@
   "brew.data.error.stopUnconfirmed": {
     "source": "The machine has not confirmed the stop. Check the machine or tap Stop again.",
     "translation": "Die Maschine hat den Stopp nicht bestätigt. Bitte die Maschine prüfen oder erneut auf Stopp tippen."
+  },
+  "shell.nav.home": {
+    "source": "Home",
+    "translation": "Start"
+  },
+  "shell.nav.insights": {
+    "source": "Insights",
+    "translation": "Statistik"
+  },
+  "shell.nav.lastShot": {
+    "source": "Last shot",
+    "translation": "Letzter Bezug"
+  },
+  "shell.nav.allShots": {
+    "source": "All shots",
+    "translation": "Alle Bezüge"
   }
 }

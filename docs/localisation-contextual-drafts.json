@@ -9,6 +9,42 @@
   ],
   "heldForClarification": [],
   "entries": {
+    "shell.nav.home": {
+      "english": "Home",
+      "languages": [
+        "fr",
+        "it",
+        "zh-Hant",
+        "zh-Hans"
+      ]
+    },
+    "shell.nav.insights": {
+      "english": "Insights",
+      "languages": [
+        "fr",
+        "it",
+        "zh-Hant",
+        "zh-Hans"
+      ]
+    },
+    "shell.nav.lastShot": {
+      "english": "Last shot",
+      "languages": [
+        "fr",
+        "it",
+        "zh-Hant",
+        "zh-Hans"
+      ]
+    },
+    "shell.nav.allShots": {
+      "english": "All shots",
+      "languages": [
+        "fr",
+        "it",
+        "zh-Hant",
+        "zh-Hans"
+      ]
+    },
     "brew.metric.yieldFlow": {
       "english": "Yield flow",
       "languages": ["fr", "it", "zh-Hant", "zh-Hans"],

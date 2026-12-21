@@ -93,7 +93,7 @@ test('detail deletion is confirmed, does not purge records, and is wired to libr
   assert.match(client, /function deleteProfile[\s\S]*?encodeURIComponent\(profileId\).*method: 'DELETE'/)
   assert.doesNotMatch(client, /\/purge/)
   assert.match(panel, /canDeleteProfile\?\.\(detail.id\)/)
-  const actions = panel.slice(panel.indexOf('<header className="pl-detail-header">'), panel.indexOf('<section className="pl-detail-metrics"'))
+  const actions = panel.slice(panel.indexOf('<PageHeader title={detail?.name'), panel.indexOf('</PageHeader>'))
   assert.match(actions, /name="cup"[\s\S]*?favorite\(detail\)[\s\S]*?onEditProfile\(detail.id\)[\s\S]*?className="pl-button pl-danger"/)
   assert.doesNotMatch(panel, /profile-detail__delete-row/)
   assert.match(dialog, /element.showModal\(\)/)

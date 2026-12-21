@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { SidebarBrand, SidebarNavItem } from '../../components/Sidebar/SidebarNavigation'
+import { PageHeader } from '../../components/Navigation/PageHeader'
+import { SidebarNavItem } from '../../components/Sidebar/SidebarNavigation'
 import type { BrewProfile, SettingFeedback } from '../../domain/brewing'
 import { formatTemperatureValue } from '../../domain/temperature'
 import { useBestpressoPreferences } from '../settings/bestpressoPreferences'
@@ -90,7 +91,7 @@ export function ProfilesPanel({profiles, favoriteProfileSlots, activeProfileId, 
     catch(cause){setError(cause instanceof Error?cause.message:t('library.feedback.saveFailedRetry'));return false}
     finally{inFlight.current=false;setPending(false)}
   }
-  function navigate(next:LibrarySection){setSection(next);setQuery('');setCategory('');setError(null);scroll.current=0}
+  function navigate(next:LibrarySection){content.current?.scrollTo(0,0);setSection(next);setQuery('');setCategory('');setError(null);scroll.current=0}
   function open(p:BrewProfile){scroll.current=content.current?.scrollTop??0;returnId.current=p.id;onViewProfile(p.id)}
   async function favorite(p:BrewProfile) {
     if(inFlight.current)return
@@ -110,14 +111,31 @@ export function ProfilesPanel({profiles, favoriteProfileSlots, activeProfileId, 
   const feedbackView=message&&<div className={`pl-library-feedback${isError?' pl-library-feedback--error':''}`} role={isError?'alert':'status'}>{message}</div>
   const temperature=(p:BrewProfile)=>formatTemperatureValue(p.temperature,preferences.temperatureUnit)
   const ratio=detail&&Number(detail.dose)>0&&Number(detail.targetYield)>0?`1:${localizeDecimalText(String(Number((Number(detail.targetYield)/Number(detail.dose)).toFixed(1))))}`:'—'
-  return <div className="ins-theme pl-app">
-    {!initialProfileId?<div className="ins-shell">
-      <aside className="ins-rail"><SidebarBrand onClose={onClose} closeLabel={t('library.aria.closeProfiles')}/>
+  const profilesTitle = t('library.aria.profilesSection')
+  return <div className="ins-theme pl-app navigation-page">
+    {initialProfileId ? (
+      <PageHeader title={detail?.name ?? t('library.unavailable.title')} backLabel={profilesTitle} onBack={() => onViewProfile()}>
+        {detail && <div className="pl-actions">
+          <button className="pl-button pl-primary" disabled={pending} onClick={()=>void run(()=>onSelectProfile(detail.id))}><Icon name="cup"/>{pending?t('library.action.saving'):t('library.action.select')}</button>
+          <button className={`pl-button ${ids.has(detail.id)?'pl-selected':''}`} disabled={pending} onClick={()=>void favorite(detail)} aria-label={ids.has(detail.id) ? t('library.aria.unfavoriteProfile',{name:detail.name}) : t('library.aria.favoriteProfile',{name:detail.name})} aria-pressed={ids.has(detail.id)}><Icon name="star"/></button>{editingEnabled&&onEditProfile&&
+          <button className="pl-button" disabled={pending} onClick={()=>onEditProfile(detail.id)}><Icon name="edit"/>{profileEditMode?.(detail.id)==='edit'?t('library.action.edit'):t('library.action.editCopy')}</button>}{canDeleteProfile?.(detail.id)&&onDeleteProfile&&
+          <button className="pl-button pl-danger" disabled={pending} onClick={()=>setDeleting(detail)}>{t('library.action.delete')}</button>}
+        </div>}
+      </PageHeader>
+    ) : (
+      <PageHeader title={profilesTitle} onBack={onClose}>
+        {editingEnabled&&<div className="pl-actions">
+          <button className="pl-button" disabled={pending||!onImportProfile} onClick={()=>fileInput.current?.click()}><Icon name="import"/>{t('library.action.import')}</button>
+          <button className="pl-button pl-primary" disabled={pending||!onStartProfile} onClick={onStartProfile}><Icon name="plus"/>{t('library.action.createProfile')}</button>
+        </div>}
+      </PageHeader>
+    )}
+    {!initialProfileId?<div className="ins-shell" data-page-body>
+      <aside className="ins-rail">
         <span className="ins-eyebrow">{t('library.eyebrow.library')}</span><nav aria-label={t('library.nav.profileLibraryAria')}>{(['All profiles','Favorites'] as const).map(s=><SidebarNavItem key={s} active={section===s} onClick={()=>navigate(s)}><Icon name={s==='Favorites'?'star':'grid'}/>{librarySectionLabel(s)}<small>{count(s)}</small></SidebarNavItem>)}</nav>
         <span className="ins-eyebrow pl-source-label">{t('library.eyebrow.source')}</span><nav aria-label={t('library.nav.profileSourceAria')}>{sources.map(s=><SidebarNavItem key={s} active={section===s} onClick={()=>navigate(s)}><span className="pl-nav-dot"/>{librarySectionLabel(s)}<small>{count(s)}</small></SidebarNavItem>)}</nav>
       </aside>
-      <main className="ins-content" ref={content}>
-        <header className="pl-heading"><h1>{librarySectionLabel(section)}</h1>{editingEnabled&&<div className="pl-actions"><button className="pl-button" disabled={pending||!onImportProfile} onClick={()=>fileInput.current?.click()}><Icon name="import"/>{t('library.action.import')}</button><button className="pl-button pl-primary" disabled={pending||!onStartProfile} onClick={onStartProfile}><Icon name="plus"/>{t('library.action.createProfile')}</button></div>}</header>
+      <main key={section} className="ins-content section-content" ref={content}>
         {feedbackView}
         {section==='Favorites'?<><div className="pl-section-intro"><p>{t('library.favorites.intro')}</p></div><div className="pl-favorites">{favorites.map(({profile:p},index)=><article className="pl-favorite" key={p.id}>
           <button className="pl-favorite-preview" data-profile-id={p.id} onClick={()=>open(p)} aria-label={t('library.aria.viewProfile',{name:p.name})}><Chart profile={p}/><h2>{p.name}</h2><span className="pl-muted">{p.category}</span></button>
@@ -131,11 +149,11 @@ export function ProfilesPanel({profiles, favoriteProfileSlots, activeProfileId, 
           </section>
         </>}
       </main>
-    </div>:detail?<main className="pl-detail">
-      <section className="pl-detail-hero" aria-label={t('library.aria.profileGraphHeader')}><Chart profile={detail}/><header className="pl-detail-header"><button className="pl-round pl-close" aria-label={t('library.aria.closeProfileDetail')} onClick={()=>onViewProfile()}>×</button><h1>{detail.name}</h1><div className="pl-actions"><button className="pl-button pl-primary" disabled={pending} onClick={()=>void run(()=>onSelectProfile(detail.id))}><Icon name="cup"/>{pending?t('library.action.saving'):t('library.action.select')}</button><button className={`pl-button ${ids.has(detail.id)?'pl-selected':''}`} disabled={pending} onClick={()=>void favorite(detail)}><Icon name={ids.has(detail.id)?'unfavorite':'star'}/>{ids.has(detail.id)?t('library.action.unfavorite'):t('library.action.favorite')}</button>{editingEnabled&&onEditProfile&&<button className="pl-button" disabled={pending} onClick={()=>onEditProfile(detail.id)}><Icon name="edit"/>{profileEditMode?.(detail.id)==='edit'?t('library.action.edit'):t('library.action.editCopy')}</button>}{canDeleteProfile?.(detail.id)&&onDeleteProfile&&<button className="pl-button pl-danger" disabled={pending} onClick={()=>setDeleting(detail)}>{t('library.action.delete')}</button>}</div></header></section>
+    </div>:detail?<main className="pl-detail" data-page-body>
+      <section className="pl-detail-hero" aria-label={t('library.aria.profileGraphHeader')}><Chart profile={detail}/></section>
       <section className="pl-detail-metrics" aria-label={t('library.aria.overallTargets')}><Metric label={t('common.metric.temperature')} value={temperature(detail)} unit="°"/><Metric label={t('library.metric.dose')} value={detail.dose} unit="g"/><Metric label={t('library.metric.targetYield')} value={detail.targetYield} unit="g"/><Metric label={t('library.metric.ratio')} value={ratio}/></section>{feedbackView}
       <section className="pl-metadata"><article><h2>{t('library.detail.profileDetailsTitle')}</h2><dl><div><dt>{t('library.detail.category')}</dt><dd>{detail.category||'—'}</dd></div><div><dt>{t('library.detail.type')}</dt><dd>{beverageTypeLabel(detail.beverageType)}</dd></div><div><dt>{t('library.field.source')}</dt><dd>{librarySectionLabel(profileLibrarySource(detail))}</dd></div>{detail.version&&<div><dt>{t('library.detail.version')}</dt><dd>{detail.version}</dd></div>}{detail.author&&<div><dt>{t('library.detail.author')}</dt><dd>{detail.author}</dd></div>}<div><dt>{t('library.detail.grindSize')}</dt><dd>{detail.grindSetting}</dd></div></dl></article><article><h2>{t('library.detail.aboutRecipe')}</h2><p>{detail.description||t('library.detail.noDescription')}</p></article></section>
-    </main>:<main className="pl-detail"><h1>{t('library.unavailable.title')}</h1><p>{t('library.unavailable.hint')}</p><button className="pl-button" onClick={()=>onViewProfile()}>{t('library.action.backToProfiles')}</button></main>}
+    </main>:<main className="pl-detail" data-page-body><p>{t('library.unavailable.hint')}</p></main>}
     <input className="pl-file-input" ref={fileInput} type="file" accept=".json,application/json" aria-label={t('library.aria.importProfileJson')} onChange={e=>{const file=e.currentTarget.files?.[0];e.currentTarget.value='';void importFile(file)}}/>
     {candidate&&<dialog className="pl-dialog" ref={dialog} aria-labelledby="favorite-replacement-title" onCancel={e=>{e.preventDefault();if(!inFlight.current)setCandidateId(null)}}><div className="pl-dialog-body"><header><span className="pl-eyebrow">{t('library.eyebrow.homeFavorites')}</span><button className="pl-round" disabled={pending} aria-label={t('library.aria.closeFavoriteReplacement')} onClick={()=>setCandidateId(null)}>×</button></header><h2 id="favorite-replacement-title">{t('library.dialog.makeRoomFor',{name:candidate.name})}</h2><p>{t('library.dialog.homeSlotsFull')}</p>{error&&<p role="alert">{error}</p>}<div className="pl-replace-list">{favorites.map(({profile:p,slot})=><button key={slot} disabled={pending} aria-label={t('library.aria.replaceProfile',{name:p.name})} onClick={()=>void run(()=>onSetFavoriteSlot(candidate.id,slot)).then(ok=>{if(ok)setCandidateId(null)})}><strong>{p.name}</strong><span>{t('library.action.replace')}</span><Icon name="arrow"/></button>)}</div></div></dialog>}
     {deleting&&onDeleteProfile&&<ProfileDeleteDialog profile={deleting} active={deleting.id===activeProfileId} onClose={()=>setDeleting(null)} onDelete={async id=>{await onDeleteProfile(id);onViewProfile()}}/>}
