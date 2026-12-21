@@ -57,11 +57,13 @@ Install `bestpresso-v0.1.32-patch005.zip` in Decaid.
 
 Install `bestpresso-v0.1.32-patch006.zip` in Decaid.
 
-## Patch 007 — Clearer navigation
+## Patch 007 — Navigation, scale controls and sleep timing
 
 - Profiles, Insights, History and Settings now share a header. The Back button names the page you’ll return to.
 - Tap the latest brew on Home to open Last shot. From there, All shots opens your full saved history.
 - When you return from a shot, History keeps your search, filters and scroll position.
 - The machine status pill stays on Home. Other pages use that space for titles and actions.
+- On a connected compact scale card, tap the weight to tare and the header to expand. Tapping a zero or locked reading no longer opens the card.
+- With presence tracking enabled in Decaid, using Bestpresso while the machine is awake resets the sleep timer. Sleep and blackout gestures keep their existing behavior.
 
 Install `bestpresso-v0.1.32-patch007.zip` in Decaid.

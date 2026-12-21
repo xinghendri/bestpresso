@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useStableEvent } from './utils/useStableEvent'
-import { callPluginEndpoint, getPluginSettings, getPlugins, getProfiles, updateProfile } from './api/decaid/client'
+import { callPluginEndpoint, getPluginSettings, getPlugins, getProfiles, sendUserHeartbeat, updateProfile } from './api/decaid/client'
+import { trackUserPresence } from './features/brew/userPresence'
 import type { DecaidProfileRecord } from './api/decaid/types'
 import { usePageNavigation, type NavigationMode } from './app/usePageNavigation'
 import { AppShell } from './app/AppShell'
@@ -40,6 +41,9 @@ export default function App() {
   // Re-render the whole shell when the display language changes; texts are resolved at render time.
   useLanguage()
   const data = useBrewingData()
+  const canSignalPresence = useStableEvent(() => data.connection === 'connected' && data.machineConnection === 'connected'
+    && !data.sleepScreenActive && !data.sleepPending && data.model.readiness !== 'sleeping')
+  useEffect(() => trackUserPresence(document, canSignalPresence, sendUserHeartbeat), [canSignalPresence])
   const [importedProfileRecord, setImportedProfileRecord] = useState<DecaidProfileRecord | undefined>()
   const visit = usePageNavigation()
   const page = data.utilityOperation ? 'home' : currentPage()

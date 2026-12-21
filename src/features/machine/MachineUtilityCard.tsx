@@ -115,7 +115,7 @@ function MachineUtilityCardComponent({ utility, compact = false, scale, onExpand
   const expandLabel = t('shell.machine.expandToView', { label: title })
 
   return <section className={cardClassName} data-layout={compact ? 'compact' : 'expanded'} data-scale-model={scalePresentation?.id} data-scale-image={scalePresentation?.imageName}>
-    {compact && <button className="utility-card__expand-surface" type="button" aria-label={expandLabel} onClick={onExpand} />}
+    {compact && <button className="utility-card__expand-surface" data-header-only={scaleConnected} type="button" aria-label={expandLabel} onClick={onExpand} />}
     <header><img src={scaleIcon} alt="" /><span>{title}</span></header>
     {!scaleConnected
       ? <button className={compact ? 'scale-search scale-compact-summary' : 'scale-search'} type="button" onClick={onSearchScale} disabled={scale?.status === 'searching'}>{scale?.status === 'searching' ? t('shell.scale.searching') : t('shell.scale.search')}</button>
